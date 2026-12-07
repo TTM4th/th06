@@ -16,6 +16,10 @@ workspace "th06"
   configurations { "Debug", "Release" }
   location "build"
 
+  filter "system:windows"
+    architecture "x86_64"
+  filter {}
+
 newoption {
    trigger = "no-asoundlib",
    description = "Disables use of the ALSA MIDI interface on Linux. Results in a build without MIDI support."
@@ -91,7 +95,7 @@ project "th06"
   kind "WindowedApp"
 
   if os.target() == "windows" then
-    files { "src/midi/MidiWin32.cpp" }
+    files { "src/midi/MidiWin32.cpp", "resources/th06.rc" }
     links { "winmm" }
   elseif os.target() == "linux" and _OPTIONS["no-asoundlib"] == nil then
     defines { "LIBASOUND_MIDI_SUPPORT" }
@@ -139,6 +143,7 @@ project "th06"
 
   filter { "system:windows", "action:vs*" }
     warnings "Extra"
+    buildoptions { "/utf-8", "/Zc:__cplusplus" }
     links { "SDL2", "SDL2main", "SDL2_image", "SDL2_ttf" }
 
     local SDL2_DIR       = os.getenv("SDL2_DIR")
@@ -147,22 +152,28 @@ project "th06"
 
     if SDL2_DIR then
       includedirs { SDL2_DIR .. "/include" }
-      filter { "architecture:x86_64" } libdirs { SDL2_DIR .. "/lib/x64" }
-      filter { "architecture:x86"    } libdirs { SDL2_DIR .. "/lib/x86" }
+      filter { "architecture:x86_64" }
+        libdirs { SDL2_DIR .. "/lib", SDL2_DIR .. "/lib/x64", SDL2_DIR .. "/lib/manual-link" }
+      filter { "architecture:x86" }
+        libdirs { SDL2_DIR .. "/lib", SDL2_DIR .. "/lib/x86" }
       filter {}
     end
 
     if SDL2_IMAGE_DIR then
       includedirs { SDL2_IMAGE_DIR .. "/include" }
-      filter { "architecture:x86_64" } libdirs { SDL2_IMAGE_DIR .. "/lib/x64" }
-      filter { "architecture:x86"    } libdirs { SDL2_IMAGE_DIR .. "/lib/x86" }
+      filter { "architecture:x86_64" }
+        libdirs { SDL2_IMAGE_DIR .. "/lib", SDL2_IMAGE_DIR .. "/lib/x64" }
+      filter { "architecture:x86" }
+        libdirs { SDL2_IMAGE_DIR .. "/lib", SDL2_IMAGE_DIR .. "/lib/x86" }
       filter {}
     end
 
     if SDL2_TTF_DIR then
       includedirs { SDL2_TTF_DIR .. "/include" }
-      filter { "architecture:x86_64" } libdirs { SDL2_TTF_DIR .. "/lib/x64" }
-      filter { "architecture:x86"    } libdirs { SDL2_TTF_DIR .. "/lib/x86" }
+      filter { "architecture:x86_64" }
+        libdirs { SDL2_TTF_DIR .. "/lib", SDL2_TTF_DIR .. "/lib/x64" }
+      filter { "architecture:x86" }
+        libdirs { SDL2_TTF_DIR .. "/lib", SDL2_TTF_DIR .. "/lib/x86" }
       filter {}
     end
   filter {}
@@ -232,6 +243,29 @@ project "th06_config"
 
   filter "system:windows"
     links { "SDL2", "SDL2main", "SDL2_ttf" }
+
+    local SDL2_DIR = os.getenv("SDL2_DIR")
+    local SDL2_TTF_DIR = os.getenv("SDL2_TTF_DIR")
+
+    if SDL2_DIR then
+      includedirs { SDL2_DIR .. "/include" }
+      filter { "architecture:x86_64" }
+        libdirs { SDL2_DIR .. "/lib", SDL2_DIR .. "/lib/x64", SDL2_DIR .. "/lib/manual-link" }
+      filter { "architecture:x86" } libdirs { SDL2_DIR .. "/lib", SDL2_DIR .. "/lib/x86" }
+      filter {}
+    end
+
+    if SDL2_TTF_DIR then
+      includedirs { SDL2_TTF_DIR .. "/include" }
+      filter { "architecture:x86_64" }
+        libdirs { SDL2_TTF_DIR .. "/lib", SDL2_TTF_DIR .. "/lib/x64" }
+      filter { "architecture:x86" } libdirs { SDL2_TTF_DIR .. "/lib", SDL2_TTF_DIR .. "/lib/x86" }
+      filter {}
+    end
+  filter {}
+
+  filter { "system:windows", "action:vs*" }
+    buildoptions { "/utf-8", "/Zc:__cplusplus" }
   filter {}
 
   filter "configurations:Debug"

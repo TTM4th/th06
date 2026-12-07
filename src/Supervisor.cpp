@@ -635,6 +635,8 @@ i32 Supervisor::LoadPbg3(i32 pbg3FileIdx, const char *filename)
             // manual nulling?
             this->pbg3Archives[pbg3FileIdx] = NULL;
             this->pbg3Archives[pbg3FileIdx] = NULL;
+            g_GameErrorContext.Fatal("error : failed to load PBG3 archive %s\n", filename);
+            return 1;
         }
     }
     return 0;

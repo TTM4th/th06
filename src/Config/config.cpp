@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <functional>
+#include <limits>
 #include <utility>
 #include <vector>
 
@@ -20,49 +21,54 @@ namespace FileSystem
 {
 unsigned char *OpenPath(const char *filepath)
 {
-    FILE *file = fopen(filepath, "rb");
+    SDL_RWops *file = SDL_RWFromFile(filepath, "rb");
     if (!file)
     {
         return nullptr;
     }
 
-    fseek(file, 0, SEEK_END);
-    const size_t size = ftell(file);
-    fseek(file, 0, SEEK_SET);
+    const Sint64 fileSize = SDL_RWsize(file);
+    if (fileSize < 0 || static_cast<Uint64>(fileSize) > (std::numeric_limits<size_t>::max)())
+    {
+        SDL_RWclose(file);
+        return nullptr;
+    }
+
+    const size_t size = static_cast<size_t>(fileSize);
 
     auto *data = (unsigned char *)malloc(size);
     if (!data)
     {
-        fclose(file);
+        SDL_RWclose(file);
         return nullptr;
     }
 
-    if (fread(data, 1, size, file) != size)
+    const bool readFailed = SDL_RWread(file, data, 1, size) != size;
+    const int closeResult = SDL_RWclose(file);
+    if (readFailed || closeResult != 0)
     {
         free(data);
-        fclose(file);
         return nullptr;
     }
 
-    fclose(file);
     return data;
 }
 
 int WriteDataToFile(const char *path, void *data, size_t size)
 {
-    FILE *f = fopen(path, "wb");
+    SDL_RWops *f = SDL_RWFromFile(path, "wb");
     if (!f)
     {
         return -1;
     }
 
-    if (fwrite(data, 1, size, f) != size)
+    const bool writeFailed = SDL_RWwrite(f, data, 1, size) != size;
+    const int closeResult = SDL_RWclose(f);
+    if (writeFailed || closeResult != 0)
     {
-        fclose(f);
         return -2;
     }
 
-    fclose(f);
     return 0;
 }
 } // namespace FileSystem
@@ -356,8 +362,11 @@ class ConfigUI
     }
 };
 
-int main()
+int main(int argc, char *argv[])
 {
+    (void)argc;
+    (void)argv;
+
     const char *configPath = "東方紅魔郷.cfg";
 
     GameConfiguration cfg;

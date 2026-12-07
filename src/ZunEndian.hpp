@@ -97,15 +97,19 @@ static constexpr inline u8 ZunByteswap(u8 in)
 }
 static constexpr inline u16 ZunByteswap(u16 in)
 {
-    return SDL_Swap16(in);
+    return static_cast<u16>((in >> 8) | (in << 8));
 }
 static constexpr inline u32 ZunByteswap(u32 in)
 {
-    return SDL_Swap32(in);
+    return ((in & 0x000000FFU) << 24) | ((in & 0x0000FF00U) << 8) | ((in & 0x00FF0000U) >> 8) |
+           ((in & 0xFF000000U) >> 24);
 }
 static constexpr inline u64 ZunByteswap(u64 in)
 {
-    return SDL_Swap64(in);
+    return ((in & 0x00000000000000FFULL) << 56) | ((in & 0x000000000000FF00ULL) << 40) |
+           ((in & 0x0000000000FF0000ULL) << 24) | ((in & 0x00000000FF000000ULL) << 8) |
+           ((in & 0x000000FF00000000ULL) >> 8) | ((in & 0x0000FF0000000000ULL) >> 24) |
+           ((in & 0x00FF000000000000ULL) >> 40) | ((in & 0xFF00000000000000ULL) >> 56);
 }
 
 template <typename T> struct LE

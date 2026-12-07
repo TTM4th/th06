@@ -19,9 +19,10 @@ inline u32 CountrZero(u32 n)
 {
     return std::countr_zero(n);
 }
-inline u16 RotateLeft16(u16 n, u8 s)
+inline u16 RotateLeft16Bits(u16 n, u8 s)
 {
-    return std::rotl(n, s);
+    u32 shift = s & 15;
+    return static_cast<u16>((static_cast<u32>(n) << shift) | (static_cast<u32>(n) >> ((16 - shift) & 15)));
 }
 #else
 
@@ -71,12 +72,12 @@ inline u32 CountrZero(u32 n)
 #endif
 
 #if __has_builtin(__builtin_rotateleft16)
-inline u16 RotateLeft16(u16 n, u8 s)
+inline u16 RotateLeft16Bits(u16 n, u8 s)
 {
     return __builtin_rotateleft16(n, s);
 }
 #else
-inline u16 RotateLeft16(u16 n, u8 s)
+inline u16 RotateLeft16Bits(u16 n, u8 s)
 {
     return (u32)n >> 16 - s | n << s;
 }

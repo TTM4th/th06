@@ -55,6 +55,7 @@ SDL_Surface *AnmManager::LoadToSurfaceWithFormat(const char *filename, SDL_Pixel
 
     if (data == NULL)
     {
+        g_GameErrorContext.Fatal(TH_ERR_CANNOT_BE_LOADED, filename);
         return NULL;
     }
 
@@ -62,6 +63,7 @@ SDL_Surface *AnmManager::LoadToSurfaceWithFormat(const char *filename, SDL_Pixel
 
     if (rwData == NULL)
     {
+        g_GameErrorContext.Fatal("error : failed to create image stream for %s: %s\n", filename, SDL_GetError());
         std::free(data);
         return NULL;
     }
@@ -70,6 +72,7 @@ SDL_Surface *AnmManager::LoadToSurfaceWithFormat(const char *filename, SDL_Pixel
 
     if (imageSrcSurface == NULL)
     {
+        g_GameErrorContext.Fatal("error : failed to decode image %s: %s\n", filename, IMG_GetError());
         std::free(data);
         return NULL;
     }
@@ -77,6 +80,11 @@ SDL_Surface *AnmManager::LoadToSurfaceWithFormat(const char *filename, SDL_Pixel
     imageTargetSurface = SDL_ConvertSurfaceFormat(imageSrcSurface, format, 0);
 
     SDL_FreeSurface(imageSrcSurface);
+
+    if (imageTargetSurface == NULL)
+    {
+        g_GameErrorContext.Fatal("error : failed to convert image %s: %s\n", filename, SDL_GetError());
+    }
 
     if (imageTargetSurface != NULL && fileData != NULL)
     {
@@ -2026,8 +2034,8 @@ void AnmManager::CopySurfaceRectToBackBuffer(i32 surfaceIdx, i32 dstX, i32 dstY,
         return;
     }
 
-    ApplySurfaceToColorBuffer(srcSurface, (SDL_Rect){.x = rectLeft, .y = rectTop, .w = rectWidth, .h = rectHeight},
-                              (SDL_Rect){.x = dstX, .y = dstY, .w = rectWidth, .h = rectHeight});
+    ApplySurfaceToColorBuffer(srcSurface, SDL_Rect{rectLeft, rectTop, rectWidth, rectHeight},
+                              SDL_Rect{dstX, dstY, rectWidth, rectHeight});
     //
     //    IDirect3DSurface8 *D3D_Surface;
     //    if (g_Supervisor.d3dDevice->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &D3D_Surface) != D3D_OK)

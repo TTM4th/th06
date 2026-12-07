@@ -2012,33 +2012,43 @@ ZunResult MainMenu::LoadTitleAnm(MainMenu *menu)
 {
     i32 i;
 
-    g_Supervisor.LoadPbg3(3, TH_TL_DAT_FILE);
+    if (g_Supervisor.LoadPbg3(3, TH_TL_DAT_FILE) != 0)
+    {
+        return ZUN_ERROR;
+    }
+
     for (i = ANM_FILE_SELECT01; i <= ANM_FILE_REPLAY; i++)
     {
         g_AnmManager->ReleaseAnm(i);
     }
     if (g_AnmManager->LoadAnm(ANM_FILE_TITLE01, "data/title01.anm", ANM_OFFSET_TITLE01))
     {
+        g_GameErrorContext.Fatal("error : failed to load data/title01.anm\n");
         return ZUN_ERROR;
     }
     if (g_AnmManager->LoadAnm(ANM_FILE_TITLE02, "data/title02.anm", ANM_OFFSET_TITLE02))
     {
+        g_GameErrorContext.Fatal("error : failed to load data/title02.anm\n");
         return ZUN_ERROR;
     }
     if (g_AnmManager->LoadAnm(ANM_FILE_TITLE03, "data/title03.anm", ANM_OFFSET_TITLE03))
     {
+        g_GameErrorContext.Fatal("error : failed to load data/title03.anm\n");
         return ZUN_ERROR;
     }
     if (g_AnmManager->LoadAnm(ANM_FILE_TITLE04, "data/title04.anm", ANM_OFFSET_TITLE04))
     {
+        g_GameErrorContext.Fatal("error : failed to load data/title04.anm\n");
         return ZUN_ERROR;
     }
     if (g_AnmManager->LoadAnm(ANM_FILE_TITLE01S, "data/title01s.anm", ANM_OFFSET_TITLE01S))
     {
+        g_GameErrorContext.Fatal("error : failed to load data/title01s.anm\n");
         return ZUN_ERROR;
     }
     if (g_AnmManager->LoadAnm(ANM_FILE_TITLE04S, "data/title04s.anm", ANM_OFFSET_TITLE04S))
     {
+        g_GameErrorContext.Fatal("error : failed to load data/title04s.anm\n");
         return ZUN_ERROR;
     }
 
@@ -2052,6 +2062,7 @@ ZunResult MainMenu::LoadTitleAnm(MainMenu *menu)
 
     if (g_AnmManager->LoadSurface(0, "data/title/title00.jpg"))
     {
+        g_GameErrorContext.Fatal("error : failed to load data/title/title00.jpg\n");
         return ZUN_ERROR;
     }
 

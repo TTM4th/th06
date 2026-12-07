@@ -70,6 +70,18 @@ Compile:
 
 `cd build && make -j16`
 
+##### Build Example (Windows, Visual Studio 2022)
+
+Install Visual Studio 2022 with the Desktop development with C++ workload, Premake 5, and vcpkg. Set `VCPKG_ROOT` to a vcpkg checkout that contains the manifest baseline, and add Premake 5 to `PATH`. The repository's [`vcpkg.json`](./vcpkg.json) manifest lists the required SDL packages, enables SDL2_image's JPEG support, and pins the registry baseline used to resolve direct and transitive package versions. The build script installs these dependencies for the `x64-windows` triplet and configures the SDL paths automatically.
+
+From the repository root, run:
+
+```powershell
+.\scripts\build-windows.ps1
+```
+
+The script builds the Release x64 applications and creates `build/dist` with `th06.exe`, `th06_config.exe`, the config tool's `NotoSans-Regular.ttf`, the SDL runtime DLLs, and the MSVC runtime DLLs. A game installation and a suitable game font (`msgothic.ttc` or `NotoSansJP-Regular.ttf`) are still required to run the game.
+
 ### Use
 
 EoSD-portable is designed to be a drop-in replacement for the vanilla EoSD binary.
