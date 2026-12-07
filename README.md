@@ -80,7 +80,7 @@ From the repository root, run:
 .\scripts\build-windows.ps1
 ```
 
-The script builds the Release x64 applications and creates `build/dist` with `th06.exe`, `th06_config.exe`, the config tool's `NotoSans-Regular.ttf`, the SDL runtime DLLs, and the MSVC runtime DLLs. A game installation and a suitable game font (`msgothic.ttc` or `NotoSansJP-Regular.ttf`) are still required to run the game.
+The script builds the Release x64 applications directly into `build/dist`, along with the config tool's `NotoSans-Regular.ttf`, the SDL runtime DLLs, and the MSVC runtime DLLs. Intermediate files are written under `obj/`. A game installation and a suitable game font (`msgothic.ttc` or `NotoSansJP-Regular.ttf`) are still required to run the game.
 
 ### Use
 

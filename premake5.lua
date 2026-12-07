@@ -34,7 +34,7 @@ project "th06"
   language "C++"
   cppdialect "C++20"
   targetname "th06"
-  targetdir "."
+  targetdir "build/dist"
   objdir "obj"
 
   files {
@@ -202,7 +202,7 @@ project "th06_config"
   cppdialect "C++20"
   kind "WindowedApp"
 
-  targetdir "."
+  targetdir "build/dist"
   objdir "obj/config/%{cfg.buildcfg}/"
 
   files {

@@ -67,8 +67,6 @@ try {
 
     $dist = Join-Path $repoRoot 'build\dist'
     New-Item -ItemType Directory -Force -Path $dist | Out-Null
-    Copy-Item (Join-Path $repoRoot 'th06.exe') $dist -Force
-    Copy-Item (Join-Path $repoRoot 'th06_config.exe') $dist -Force
     Copy-Item (Join-Path $repoRoot 'NotoSans-Regular.ttf') $dist -Force
 
     $dlls = @(Get-ChildItem (Join-Path $sdlDirectory 'bin') -Filter '*.dll' -File | Sort-Object Name -Unique)
